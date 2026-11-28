@@ -199,9 +199,7 @@ Widget buildProfileCard(IconData icon, String title) {
           ], // jaliek kontainerus
         ),
     ),
-    bottomNavigationBar: const AppNavigationBar(
-    selectedIndex: 4,
-    ),
+    bottomNavigationBar: const AppNavigationBar(selectedIndex: 4, ),
     ); 
   }
 }

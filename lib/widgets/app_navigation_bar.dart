@@ -14,7 +14,7 @@ class AppNavigationBar extends StatelessWidget {
     return BottomNavigationBar(
       currentIndex: selectedIndex,
       type: BottomNavigationBarType.fixed,
-      backgroundColor: const Color.fromARGB(179, 81, 79, 79),
+      backgroundColor: const Color.fromARGB(222, 7, 7, 7),
 
       onTap: (index) {
         // Katru atbalstīto vienumu sasaista ar atbilstošo lietotnes maršrutu.
@@ -26,10 +26,10 @@ class AppNavigationBar extends StatelessWidget {
             context.go('/login');
             break;
           case 2:
-            context.go('/splash');
+            context.go('/Addevent');
             break;
           case 3:
-            context.go('/register');
+            context.go('/notifications');
             break;
           case 4:
             context.go('/profile');
