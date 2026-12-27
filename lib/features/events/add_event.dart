@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../services/event_type_service.dart';
 import '../../services/report_service.dart';
+import '../../widgets/app_navigation_bar.dart';
 import '../../widgets/report_category_widget.dart';
 import '../models/event_type.dart';
 
@@ -166,7 +167,13 @@ class _AddEventState extends State<AddEvent> {
                     Row(
                       children: [
                         IconButton(
-                          onPressed: () => context.pop(),
+                          onPressed: () {
+                            if (context.canPop()) {
+                              context.pop();
+                            } else {
+                              context.go('/');
+                            }
+                          },
                           icon: const Icon(Icons.arrow_back),
                         ),
                         Text(
@@ -274,6 +281,7 @@ class _AddEventState extends State<AddEvent> {
           ],
         ),
       ),
+      bottomNavigationBar: const AppNavigationBar(selectedIndex: 2),
     );
   }
 }

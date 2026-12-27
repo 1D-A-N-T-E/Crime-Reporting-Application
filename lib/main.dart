@@ -5,15 +5,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'auth/login_screen.dart';
 import 'auth/register_screen.dart';
 import 'widgets/app_navigation_bar.dart';
-import 'widgets/home/important_notice_widget.dart';
 import 'widgets/home/nearby_alerts_section.dart';
-import 'widgets/report_category_widget.dart';
 import 'features/splash/splash_screen.dart';
 import 'features/notifications/notifications_screen.dart';
 import 'features/events/event_types_screen.dart';
 import 'features/events/add_event.dart';
 import 'features/models/event_type.dart';
-
+import 'features/map/map_screen.dart';
 
 /// Palaiž SafeZone lietotni.
 Future<void> main() async {
@@ -63,9 +61,12 @@ final GoRouter _router = GoRouter(
       initialEventType:
           selectedType is EventType ? selectedType : null,
     );
-  },
+  }, 
 ),
-
+GoRoute(
+  path: '/map',
+  builder: (context, state) => const MapScreen(),
+),
 GoRoute(
   path: '/events',
   builder: (context, state) {
@@ -104,11 +105,28 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final user = Supabase.instance.client.auth.currentUser;
+
     return Scaffold(
-      
-      // Lietotnes nosaukums ekrāna augšdaļā.
+      // Lietotnes nosaukums un pieslēgšanās/profila poga ekrāna augšdaļā.
       appBar: AppBar(
         title: const Text('SafeZone'),
+        actions: [
+          if (user == null)
+            TextButton.icon(
+              onPressed: () => context.go('/login'),
+              icon: const Icon(Icons.login, color: Colors.white),
+              label: const Text(
+                'Pieslēgties',
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              ),
+            )
+          else
+            IconButton(
+              icon: const Icon(Icons.account_circle, color: Colors.white),
+              onPressed: () => context.go('/profile'),
+            ),
+        ],
       ),
       // Aizsargā saturu no sistēmas joslām un ļauj to ritināt.
       body: SafeArea(
@@ -118,23 +136,7 @@ class HomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Izceļ lietotājam svarīgu ārkārtas paziņojumu.
-              
-              const ImportantNoticeWidget(),
-              // Parāda pieejamās ziņojumu kategorijas.
-              Container(
-              width: double.infinity,
-              height: 130,
-              padding: const EdgeInsets.all(5),
-              decoration: BoxDecoration(
-                color: const Color.fromARGB(233, 27, 25, 25),
-                borderRadius: BorderRadius.circular(25),
-      ),
-      child: ReportCategoryWidget(
-                icon: Icons.podcasts,
-                teksts: String.fromCharCode(5),
-                color: Colors.blue,
-              ), 
-    ),
+ 
              
               // Sadaļas virsraksts tuvāko brīdinājumu sarakstam.
               const Padding(
