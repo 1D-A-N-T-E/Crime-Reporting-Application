@@ -20,6 +20,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   int _reportsCount = 0;
   int _confirmedCount = 0;
   int _deniedCount = 0;
+  int _notificationRadiusKm = 10;
+  bool _savingRadius = false;
 
   @override
   void initState() {
@@ -50,6 +52,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (userResponse != null) {
         _firstName = userResponse['first_name'] as String?;
         _lastName = userResponse['last_name'] as String?;
+        final radius = userResponse['notification_radius_km'];
+        if (radius is num && [5, 10, 15].contains(radius.toInt())) {
+          _notificationRadiusKm = radius.toInt();
+        }
       }
 
       // Rezerves opcija no Supabase lietotāja metadatiem
@@ -92,6 +98,43 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await Supabase.instance.client.auth.signOut();
     if (!mounted) return;
     context.go('/');
+  }
+
+  Future<void> _chooseNotificationRadius() async {
+    final selected = await showDialog<int>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text('Paziņojumu rādiuss'),
+        children: [
+          for (final radius in [5, 10, 15])
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, radius),
+              child: Text('$radius km'),
+            ),
+        ],
+      ),
+    );
+    if (selected == null || selected == _notificationRadiusKm) return;
+
+    setState(() => _savingRadius = true);
+    try {
+      await Supabase.instance.client
+          .from('Users')
+          .update({'notification_radius_km': selected})
+          .eq('id', _currentUser!.id);
+      if (!mounted) return;
+      setState(() => _notificationRadiusKm = selected);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Paziņojumu rādiuss saglabāts.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Rādiusu neizdevās saglabāt: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _savingRadius = false);
+    }
   }
 
   Widget buildProfileCard(IconData icon, String title, {String? subtitle, VoidCallback? onTap}) {
@@ -369,6 +412,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       subtitle: 'Reitings: $_score / 10',
                     ),
                     buildProfileCard(Icons.notifications, 'Mani brīdinājumi'),
+                    buildProfileCard(
+                      Icons.radar,
+                      'Paziņojumu saņemšanas zona',
+                      subtitle: _savingRadius
+                          ? 'Saglabā...'
+                          : 'Tuvumā: $_notificationRadiusKm km',
+                      onTap: _savingRadius ? null : _chooseNotificationRadius,
+                    ),
                     buildProfileCard(Icons.settings, 'Iestatījumi'),
                     buildProfileCard(Icons.question_mark, 'Palīdzība'),
                     buildProfileCard(Icons.info, 'Par lietotni'),

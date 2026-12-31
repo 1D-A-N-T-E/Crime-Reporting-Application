@@ -140,18 +140,18 @@ class HomeScreen extends StatelessWidget {
              
               // Sadaļas virsraksts tuvāko brīdinājumu sarakstam.
               const Padding(
-                padding: EdgeInsets.only(top: 25, bottom: 10),
+                padding: EdgeInsets.only(top: 15, bottom: 10),
                 child: Text(
                   'Tuvākie brīdinājumi',
                   style: TextStyle(
-                    color: Colors.black87,
-                    fontSize: 24,
+                    color: Colors.white,
+                    fontSize: 22,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
-              // Attēlo tuvākā brīdinājuma informāciju.
-              const NearbyAlertsSection(),
+              // Attēlo tuvākā brīdinājuma informāciju no datubāzes.
+              const NearbyAlertsSection(limit: 5),
             ],
           ),
         ),

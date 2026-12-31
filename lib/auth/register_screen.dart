@@ -42,18 +42,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         throw const AuthException('Neizdevās izveidot lietotāja kontu.');
       }
 
-      // Profile row is written when Supabase creates a session. If email
-      // confirmation is enabled, an Auth database trigger should create it
-      // after confirmation using the user metadata above.
-      if (response.session != null) {
-        await supabase.from('Users').insert({
-          'id': user.id,
-          'first_name': _firstNameController.text.trim(),
-          'last_name': _lastNameController.text.trim(),
-          'phone': _phoneController.text.trim(),
-          'email': _emailController.text.trim(),
-        });
-      }
+      // The database trigger creates the Users and user_reputation rows from
+      // this Auth user's metadata, including when email confirmation is on.
 
       if (!mounted) return;
       if (response.session == null) {
